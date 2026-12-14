@@ -206,8 +206,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .hero-buttons .button { font-size: .77rem; padding: 13px 15px; min-height: 46px; gap: 10px; }
   .section-heading h2 { font-size: 2.1rem; }
   .section-intro { font-size: .9rem; margin-bottom: 23px; }
-  .content-track { gap: 15px; }
-  .content-track > li { flex-basis: 84%; }
+  .content-track { gap: 15px; scroll-padding-inline: 2px; }
+  .content-track > li { flex-basis: 100%; }
   .event-carousel-copy, .news-carousel-card > div { padding: 17px; }
   .membership-panel { grid-template-columns: 1fr; }
   .membership-image { height: 280px; min-height: 0; }
