@@ -9,6 +9,12 @@ const images = {
   bylaws: 'https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/NTxBA%20Bylaws%202026.pdf',
 };
 
+const zeffy = {
+  membership: 'https://www.zeffy.com/en-US/ticketing/prototype-ntxbas-memberships',
+  donation: 'https://www.zeffy.com/en-US/donation-form/keep-the-forges-burning',
+  merchandise: 'https://www.zeffy.com/en-US/ticketing/prototype-ntxbas-shop',
+};
+
 const eventImages = [images.hero, images.membership, images.shop, images.hero];
 const newsStories = [
   { title: 'December member meeting', date: 'December 2026', image: images.hero },
@@ -57,7 +63,7 @@ function Arrow({ direction = 'right' }: { direction?: 'left' | 'right' | 'down' 
   );
 }
 
-function ForgePanel({ children, openNote }: { children: ReactNode; openNote: () => void }) {
+function ForgePanel({ children }: { children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -88,7 +94,18 @@ function ForgePanel({ children, openNote }: { children: ReactNode; openNote: () 
       {children}
       <section id="donate" className="forge-section" aria-labelledby="forge-title">
         <div className="container forge-content">
-          <DonationForm onSubmit={openNote} />
+          <div className="donation-panel">
+            <h3>Make a difference</h3>
+            <ul className="benefit-list">
+              <li>Support scholarships</li>
+              <li>Support public education events</li>
+              <li>Support the NTXBA website</li>
+              <li>Support Gaby’s workshop</li>
+              <li>Support group meetings and events</li>
+              <li>Make a one-time or recurring donation</li>
+            </ul>
+            <a className="button button-ember donation-link" href={zeffy.donation} target="_blank" rel="noreferrer">Donate now <Arrow /></a>
+          </div>
         </div>
         <div className="container forge-bottom">
           {reduced ? <span>Animation off · reduced motion</span> : (
@@ -99,41 +116,6 @@ function ForgePanel({ children, openNote }: { children: ReactNode; openNote: () 
         </div>
       </section>
     </div>
-  );
-}
-
-function DonationForm({ onSubmit }: { onSubmit: () => void }) {
-  const [frequency, setFrequency] = useState<'once' | 'monthly'>('once');
-  const [amount, setAmount] = useState(50);
-  const amounts = [25, 50, 100, 150, 500, 1000];
-
-  return (
-    <form className="donation-form" onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
-      <h3>Your donations support:</h3>
-      <ul className="benefit-list">
-        <li>Scholarships</li>
-        <li>Public education events</li>
-        <li>The NTXBA website</li>
-        <li>Gaby’s workshop</li>
-        <li>Group meetings and events</li>
-      </ul>
-      <fieldset className="donation-frequency">
-        <legend>Donation frequency</legend>
-        <label><input type="radio" name="frequency" value="once" checked={frequency === 'once'} onChange={() => setFrequency('once')} /> One-time</label>
-        <label><input type="radio" name="frequency" value="monthly" checked={frequency === 'monthly'} onChange={() => setFrequency('monthly')} /> Monthly</label>
-      </fieldset>
-      <fieldset className="donation-amounts">
-        <legend>Choose an amount</legend>
-        {amounts.map((value) => (
-          <label className={amount === value ? 'amount-option is-selected' : 'amount-option'} key={value}>
-            <input type="radio" name="amount" value={value} checked={amount === value} onChange={() => setAmount(value)} />
-            ${value.toLocaleString()}
-          </label>
-        ))}
-      </fieldset>
-      <button className="button button-ember donation-submit" type="submit">Donate <Arrow /></button>
-      <p className="donation-note">Secure donation checkout will be added with Zeffy.</p>
-    </form>
   );
 }
 
@@ -252,13 +234,8 @@ function Leadership() {
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [previewAction, setPreviewAction] = useState<'membership' | 'donation' | 'merchandise' | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (previewAction && !dialog.current?.open) dialog.current?.showModal();
-  }, [previewAction]);
   useEffect(() => {
     if (!menuOpen) return;
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -280,7 +257,7 @@ export default function App() {
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
-      <div className="preview-bar">Design preview <span>·</span> Events and news are sample content; donations are not connected yet.</div>
+      <div className="preview-bar">Design preview <span>·</span> Events and news are sample content.</div>
       <header className="site-header">
         <div className="container header-inner">
           <a className="brand" href="#home" aria-label="NTXBA home" onClick={() => setMenuOpen(false)}>
@@ -328,7 +305,7 @@ export default function App() {
           </div>
         </section>
 
-        <ForgePanel openNote={() => setPreviewAction('donation')}>
+        <ForgePanel>
           <section id="get-involved" className="section membership-section" aria-labelledby="membership-title">
             <div className="container forge-intro">
               <h2 id="forge-title">Keep the fire burning.</h2>
@@ -349,8 +326,8 @@ export default function App() {
                   <li>Receive a free T-shirt</li>
                 </ul>
                 <div className="membership-actions">
-                  <button className="button button-ember" onClick={() => setPreviewAction('membership')}>Join NTXBA <Arrow /></button>
-                  <button className="button button-outline-light" onClick={() => setPreviewAction('merchandise')}>Shop merchandise <Arrow /></button>
+                  <a className="button button-ember" href={zeffy.membership} target="_blank" rel="noreferrer">Join NTXBA <Arrow /></a>
+                  <a className="button button-outline-light" href={zeffy.merchandise} target="_blank" rel="noreferrer">Shop merchandise <Arrow /></a>
                 </div>
               </div>
             </div>
@@ -391,14 +368,6 @@ export default function App() {
         <div className="container footer-bottom"><span>© {new Date().getFullYear()} North Texas Blacksmith Association</span></div>
       </footer>
 
-      <dialog ref={dialog} className="preview-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description" onClose={() => setPreviewAction(null)} onKeyDown={(event) => {
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          event.currentTarget.close();
-        }
-      }}>
-        <div className="dialog-content"><p className="eyebrow">Design preview</p><h2 id="dialog-title">{previewAction === 'membership' ? 'Membership signup isn’t connected yet.' : previewAction === 'merchandise' ? 'The merchandise store isn’t connected yet.' : 'Donation checkout isn’t connected yet.'}</h2><p id="dialog-description">{previewAction === 'merchandise' ? 'The Zeffy merchandise store will be linked once it is established.' : 'No payment has been taken. Zeffy checkout will be added later.'}</p><button className="button button-dark" autoFocus onClick={() => dialog.current?.close()}>Close</button></div>
-      </dialog>
     </>
   );
 }

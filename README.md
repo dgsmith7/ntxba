@@ -2,7 +2,7 @@
 
 Stage 1: responsive homepage design preview. React + TypeScript, Vite,
 Tailwind CSS, and an Express server. No publisher authentication, database,
-payments, uploads, or supporting pages are implemented at this stage.
+on-site payment processing, uploads, or supporting pages are implemented at this stage.
 
 ## Run
 
@@ -39,7 +39,8 @@ the connected service with the repository root as its source directory:
 The Node.js buildpack installs the locked dependencies, including development
 dependencies needed for the build, then can prune them for runtime. Do not set
 `NPM_CONFIG_PRODUCTION=true` during the build. No secrets or integrations are
-needed for this demo. Keep `forge_background.html` in the repository root; the
+needed for this demo. Zeffy links go to external pages. Keep
+`forge_background.html` in the repository root; the
 Express service serves it separately from the Vite build.
 
 Push the source files and lockfile to the branch connected to App Platform;
@@ -56,8 +57,9 @@ domain until the client approves launch.
   news cards are sample content; monthly meeting dates are generated as the
   next four second Saturdays.
 - The member count animates to the preview value of 150.
-- Zeffy is not connected. Membership, merchandise, and donation actions show
-  preview notices; donation controls show the proposed selection only.
+- Membership, merchandise, and donation buttons open the supplied Zeffy pages
+  in a new tab. Transactions occur on Zeffy and may be real; verify the forms
+  and their payment settings before sharing the demo.
 - News cards are not yet linked to story PDFs. The bylaws link opens the supplied
   2026 PDF in a new tab.
 - The shop map embeds Google Maps and links to the shop’s Google Maps listing.
