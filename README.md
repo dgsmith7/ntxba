@@ -50,6 +50,10 @@ The demo is publicly accessible to anyone with its URL; `noindex` is not
 access control. Use a separate demo URL and do not repoint the existing NTXBA
 domain until the client approves launch.
 
+The waiver PDF is publicly served at `/waiversBoth.pdf` on the website's domain
+for use by Zeffy. Its source is `public/waiversBoth.pdf`; replace that file and
+redeploy when the waiver changes. It does not automatically sync from Spaces.
+
 ## Preview boundaries
 
 - Header/footer, homepage, membership, shop, and ABANA imagery use the supplied
