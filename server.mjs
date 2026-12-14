@@ -38,8 +38,9 @@ app.use((error, _request, response, _next) => {
   response.status(500).type('text').send('Unable to serve this page. Please try again.');
 });
 
-const server = app.listen(port, process.env.HOST ?? '127.0.0.1', () => {
-  console.log(`NTXBA design preview: http://localhost:${port}`);
+const host = process.env.HOST ?? (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
+const server = app.listen(port, host, () => {
+  console.log(`NTXBA design preview listening on ${host}:${port}`);
 });
 server.on('error', (error) => {
   console.error('[server] Unable to start:', error);

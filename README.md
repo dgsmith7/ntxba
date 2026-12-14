@@ -6,7 +6,7 @@ payments, uploads, or supporting pages are implemented at this stage.
 
 ## Run
 
-Requires Node.js 22.12+ (or a newer supported Node.js release) and npm.
+Uses Node.js 22.12 or later within the Node 22 release line and npm.
 
 ```sh
 npm install
@@ -14,7 +14,8 @@ npm run dev
 ```
 
 Open http://localhost:3000. Set `PORT` if that port is occupied. The development
-server binds to loopback by default; set `HOST` explicitly if needed.
+server binds to loopback by default; set `HOST` explicitly if needed. Production
+binds to all interfaces by default; set `HOST=127.0.0.1` for local-only use.
 
 ```sh
 npm run build
@@ -24,6 +25,30 @@ npm start
 `npm run typecheck` checks frontend/configuration types. Express serves the Vite
 build in production and the existing forge animation at its explicit URL.
 
+## DigitalOcean App Platform demo
+
+Deploy this repository as a **Node.js web service**, not a static site. Configure
+the connected service with the repository root as its source directory:
+
+- Build command: `npm run build`
+- Run command: `npm start`
+- HTTP port: the service's configured port (App Platform supplies `PORT` at
+  runtime; use `8080` if configuring a new service)
+- Optional HTTP health check path: `/api/health`
+
+The Node.js buildpack installs the locked dependencies, including development
+dependencies needed for the build, then can prune them for runtime. Do not set
+`NPM_CONFIG_PRODUCTION=true` during the build. No secrets or integrations are
+needed for this demo. Keep `forge_background.html` in the repository root; the
+Express service serves it separately from the Vite build.
+
+Push the source files and lockfile to the branch connected to App Platform;
+`dist/` and `node_modules/` are generated and should not be committed. Check
+the deployed homepage, forge animation, and `/api/health` after deployment.
+The demo is publicly accessible to anyone with its URL; `noindex` is not
+access control. Use a separate demo URL and do not repoint the existing NTXBA
+domain until the client approves launch.
+
 ## Preview boundaries
 
 - Header/footer, homepage, membership, shop, and ABANA imagery use the supplied
@@ -31,8 +56,8 @@ build in production and the existing forge animation at its explicit URL.
   news cards are sample content; monthly meeting dates are generated as the
   next four second Saturdays.
 - The member count animates to the preview value of 150.
-- Zeffy is not connected. Membership and donation actions do not take payments;
-  donation controls show the proposed frequency and amount selection only.
+- Zeffy is not connected. Membership, merchandise, and donation actions show
+  preview notices; donation controls show the proposed selection only.
 - News cards are not yet linked to story PDFs. The bylaws link opens the supplied
   2026 PDF in a new tab.
 - The shop map embeds Google Maps and links to the shop’s Google Maps listing.
