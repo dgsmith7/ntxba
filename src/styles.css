@@ -99,6 +99,13 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .benefit-list li { font-size: .82rem; padding: 6px 0 6px 19px; position: relative; color: #e5e3d8; line-height: 1.5; }
 .benefit-list li::before { content: ''; position: absolute; left: 0; top: .8em; width: 6px; height: 6px; border-radius: 50%; background: #ff9a5c; }
 .membership-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.membership-dialog { width: min(530px, calc(100% - 40px)); max-height: calc(100% - 40px); margin: auto; padding: 32px; border: 1px solid #c1bcae; border-radius: 6px; background: #f6f4ef; color: #252821; overflow-y: auto; }
+.membership-dialog::backdrop { background: #101510b8; }
+.membership-dialog h2 { font-size: 2rem; }
+.membership-dialog > p:not(.membership-dialog-note) { margin-top: 18px; color: #616354; }
+.membership-dialog-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 23px; }
+.membership-dialog-cancel { border: 0; background: none; min-height: 44px; padding: 10px 4px; color: #42463d; text-decoration: underline; text-underline-offset: 4px; }
+.membership-dialog-note { margin-top: 16px; font-size: .75rem; color: #616354; }
 .forge-area { position: relative; isolation: isolate; background: radial-gradient(ellipse at 50% 100%, #973c16 0%, #3b2115 30%, #161614 70%); color: white; overflow: hidden; }
 .forge-frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; border: 0; pointer-events: none; opacity: .9; }
 .forge-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #13151180, #13151138); }
@@ -206,6 +213,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .membership-image { height: 280px; min-height: 0; }
   .membership-copy { padding: 30px 24px; }
   .membership-copy h2 { font-size: 2.2rem; }
+  .membership-dialog { padding: 24px; }
   .member-count strong { font-size: 2.8rem; }
   .forge-intro h2 { font-size: 2.5rem; }
   .forge-intro p { font-size: .9rem; }

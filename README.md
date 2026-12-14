@@ -61,9 +61,11 @@ redeploy when the waiver changes. It does not automatically sync from Spaces.
   news cards are sample content; monthly meeting dates are generated as the
   next four second Saturdays.
 - The member count animates to the preview value of 150.
-- Membership, merchandise, and donation buttons open the supplied Zeffy pages
-  in a new tab. Transactions occur on Zeffy and may be real; verify the forms
-  and their payment settings before sharing the demo.
+- Joining first opens a waiver reminder with a link to the PDF; continuing opens
+  the supplied Zeffy membership page in a new tab. The reminder does not verify
+  that the waivers were read. Merchandise and donation links also open Zeffy.
+  Transactions occur on Zeffy and may be real; verify the forms and their
+  payment settings before sharing the demo.
 - News cards are not yet linked to story PDFs. The bylaws link opens the supplied
   2026 PDF in a new tab.
 - The shop map embeds Google Maps and links to the shop’s Google Maps listing.

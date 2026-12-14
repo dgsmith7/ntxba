@@ -235,6 +235,7 @@ function Leadership() {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const membershipDialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -326,7 +327,7 @@ export default function App() {
                   <li>Receive a free T-shirt</li>
                 </ul>
                 <div className="membership-actions">
-                  <a className="button button-ember" href={zeffy.membership} target="_blank" rel="noreferrer">Join NTXBA <Arrow /></a>
+                  <button className="button button-ember" onClick={() => membershipDialog.current?.showModal()}>Join NTXBA <Arrow /></button>
                   <a className="button button-outline-light" href={zeffy.merchandise} target="_blank" rel="noreferrer">Shop merchandise <Arrow /></a>
                 </div>
               </div>
@@ -368,6 +369,16 @@ export default function App() {
         <div className="container footer-bottom"><span>© {new Date().getFullYear()} North Texas Blacksmith Association</span></div>
       </footer>
 
+      <dialog ref={membershipDialog} className="membership-dialog" aria-labelledby="membership-dialog-title" aria-describedby="membership-dialog-description">
+        <h2 id="membership-dialog-title">Before you join</h2>
+        <p id="membership-dialog-description">Please read both liability waivers before continuing to the membership form. You’ll be asked to acknowledge them on Zeffy.</p>
+        <div className="membership-dialog-actions">
+          <a className="button button-dark" href="/waiversBoth.pdf" target="_blank" rel="noreferrer" autoFocus>View waivers <Arrow /></a>
+          <a className="button button-ember" href={zeffy.membership} target="_blank" rel="noreferrer" onClick={() => membershipDialog.current?.close()}>Continue to membership <Arrow /></a>
+          <button className="membership-dialog-cancel" onClick={() => membershipDialog.current?.close()}>Cancel</button>
+        </div>
+        <p className="membership-dialog-note">The waivers and membership form open in a new tab.</p>
+      </dialog>
     </>
   );
 }
