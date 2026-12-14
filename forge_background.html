@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forge Background</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      overflow: hidden;
+      background: #000;
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="forge"></canvas>
+
+  <script type="module">
+    // ═══════════════════════════════════════════════════════════════════════════
+    //  Capability detection
+    // ═══════════════════════════════════════════════════════════════════════════
+    let canvas = document.getElementById('forge');
+
+    function replaceCanvas() {
+      const replacement = canvas.cloneNode(false);
+      canvas.replaceWith(replacement);
+      canvas = replacement;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    //  WebGPU path (primary)
+    // ═══════════════════════════════════════════════════════════════════════════
+    async function initWebGPU(onFailure) {
+      if (!navigator.gpu) throw new Error('WebGPU is unavailable');
+      const adapter = await navigator.gpu.requestAdapter();
+      if (!adapter) throw new Error('No WebGPU adapter');
+      const device = await adapter.requestDevice();
+      try {
+        return await initWebGPUDevice(device, onFailure);
+      } catch (error) {
+        device.destroy();
+        throw error;
+      }
+    }
+
+    async function initWebGPUDevice(device, onFailure) {
+      const format = navigator.gpu.getPreferredCanvasFormat();
+
+      // ── Shader (WGSL) ────────────────────────────────────────────────────────
+      const shaderModule = device.createShaderModule({
+        code: /* wgsl */ `
+      struct Uniforms {
+        time: f32,
+        resolution: vec2<f32>,
+        _pad: vec2<f32>,
+      };
+
+      @group(0) @binding(0)
+      var<uniform> u: Uniforms;
+
+      // ── Hash / Noise ─────────────────────────────────────────────────────
+      fn hash(p: vec2<f32>) -> f32 {
+        var q = fract(p * vec2<f32>(123.34, 456.21));
+        q = q + dot(q, q + 45.32);
+        return fract(q.x * q.y);
+      }
+
+      fn noise(p: vec2<f32>) -> f32 {
+        let i = floor(p);
+        var f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        let a = hash(i);
+        let b = hash(i + vec2<f32>(1.0, 0.0));
+        let c = hash(i + vec2<f32>(0.0, 1.0));
+        let d = hash(i + vec2<f32>(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+
+      fn fbm(p: vec2<f32>) -> f32 {
+        var val: f32 = 0.0;
+        var amp: f32 = 0.5;
+        var freq: f32 = 1.0;
+        for (var i: i32 = 0; i < 6; i = i + 1) {
+          val = val + amp * noise(p * freq);
+          freq = freq * 2.0;
+          amp  = amp * 0.5;
+        }
+        return val;
+      }
+
+      // ── Blackbody coal color ramp ────────────────────────────────────────
+      fn coalColor(t: f32) -> vec3<f32> {
+        let c0 = vec3<f32>(0.02, 0.005, 0.0);
+        let c1 = vec3<f32>(0.35, 0.02, 0.0);
+        let c2 = vec3<f32>(0.85, 0.15, 0.0);
+        let c3 = vec3<f32>(1.0, 0.55, 0.05);
+        let c4 = vec3<f32>(1.0, 0.85, 0.35);
+        let c5 = vec3<f32>(1.0, 1.0, 0.95);
+
+        if (t < 0.2) { return mix(c0, c1, t / 0.2); }
+        if (t < 0.4) { return mix(c1, c2, (t - 0.2) / 0.2); }
+        if (t < 0.6) { return mix(c2, c3, (t - 0.4) / 0.2); }
+        if (t < 0.8) { return mix(c3, c4, (t - 0.6) / 0.2); }
+        return mix(c4, c5, (t - 0.8) / 0.2);
+      }
+
+      // ── Vertex ────────────────────────────────────────────────────────────
+      @vertex
+      fn vs(@builtin(vertex_index) idx: u32) -> @builtin(position) vec4<f32> {
+        // Full-screen triangle (no geometry needed)
+        let positions = array<vec2<f32>, 3>(
+          vec2<f32>(-1.0, -1.0),
+          vec2<f32>( 3.0, -1.0),
+          vec2<f32>(-1.0,  3.0),
+        );
+        return vec4<f32>(positions[idx], 0.0, 1.0);
+      }
+
+      // ── Fragment ──────────────────────────────────────────────────────────
+      @fragment
+      fn fs(@builtin(position) fragCoord: vec4<f32>) -> @location(0) vec4<f32> {
+        let uv = fragCoord.xy / u.resolution;
+        let aspect = u.resolution.x / u.resolution.y;
+        var p = uv;
+        p.x = p.x * aspect;
+
+        let t = u.time;
+
+        // Layer 1: broad slow embers
+        let flow1 = vec2<f32>(
+          fbm(p * 1.5 + vec2<f32>(t * 0.08, t * 0.05)),
+          fbm(p * 1.5 + vec2<f32>(t * 0.06 + 5.0, t * 0.04 + 3.0))
+        );
+        let heat1 = fbm(p * 2.0 + flow1 * 1.5 + t * 0.1);
+
+        // Layer 2: medium cracks
+        let flow2 = vec2<f32>(
+          fbm(p * 3.0 + vec2<f32>(t * 0.12 + 10.0, t * 0.09 + 7.0)),
+          fbm(p * 3.0 + vec2<f32>(t * 0.10 + 2.0, t * 0.07 + 11.0))
+        );
+        let heat2 = fbm(p * 3.5 + flow2 * 2.0 + t * 0.15);
+
+        // Layer 3: fine hot spots
+        let heat3 = fbm(p * 6.0 + vec2<f32>(t * 0.2, t * 0.15) + flow1 * 3.0);
+
+        // Combine
+        var heat = heat1 * 0.5 + heat2 * 0.35 + heat3 * 0.15;
+        heat = pow(heat, 1.8);
+
+        // Forge breathing pulse
+        let pulse = 0.85 + 0.15 * sin(t * 1.2) * sin(t * 0.7 + 1.0);
+        heat = heat * pulse;
+
+        var col = coalColor(heat);
+        let glow = pow(heat, 3.0);
+        col = col + vec3<f32>(1.0, 0.6, 0.2) * glow * 0.6;
+
+        // Rising sparks
+        let sparkNoise = fbm(p * 8.0 + vec2<f32>(0.0, -t * 0.5));
+        let sparks = pow(sparkNoise, 8.0) * 3.0;
+        col = col + vec3<f32>(1.0, 0.7, 0.3) * sparks;
+
+        // Vignette
+        let center = uv - 0.5;
+        let dist = length(center);
+        let vignette = 1.0 - smoothstep(0.2, 0.8, dist);
+        col = col * mix(0.4, 1.0, vignette);
+
+        // Flicker
+        let flicker = 0.95 + 0.05 * sin(t * 17.0) * sin(t * 23.0 + 2.0);
+        col = col * flicker;
+
+        // Warm ambient floor
+        col = col + vec3<f32>(0.03, 0.01, 0.005);
+
+        // Tone map
+        col = col / (col + 1.0);
+
+        // Gamma
+        col = pow(col, vec3<f32>(0.9));
+
+        return vec4<f32>(col, 1.0);
+      }
+    `,
+      });
+
+      const compilation = await shaderModule.getCompilationInfo();
+      const errors = compilation.messages.filter(message => message.type === 'error');
+      if (errors.length) {
+        throw new Error(errors.map(message =>
+          `line ${message.lineNum}: ${message.message}`).join('\n'));
+      }
+
+      // ── Pipeline ─────────────────────────────────────────────────────────────
+      const pipeline = await device.createRenderPipelineAsync({
+        layout: 'auto',
+        vertex: {
+          module: shaderModule,
+          entryPoint: 'vs',
+        },
+        fragment: {
+          module: shaderModule,
+          entryPoint: 'fs',
+          targets: [{ format }],
+        },
+        primitive: {
+          topology: 'triangle-list',
+        },
+      });
+
+      device.pushErrorScope('validation');
+      const context = canvas.getContext('webgpu');
+      if (!context) throw new Error('No WebGPU canvas context');
+      context.configure({ device, format, alphaMode: 'opaque' });
+
+      const uniformBuffer = device.createBuffer({
+        size: 32,
+        usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+      });
+
+      // ── Bind group ───────────────────────────────────────────────────────────
+      const bindGroup = device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [{ binding: 0, resource: { buffer: uniformBuffer } }],
+      });
+
+      // ── Render loop ──────────────────────────────────────────────────────────
+      const startTime = performance.now();
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+      }
+      resize();
+
+      function render() {
+        const t = (performance.now() - startTime) * 0.001;
+
+        // Update uniform buffer
+        const data = new Float32Array([
+          t,
+          0,
+          canvas.width,
+          canvas.height,
+          0,
+          0,
+          0,
+          0,
+        ]);
+        device.queue.writeBuffer(uniformBuffer, 0, data);
+
+        // Render
+        const encoder = device.createCommandEncoder();
+        const pass = encoder.beginRenderPass({
+          colorAttachments: [{
+            view: context.getCurrentTexture().createView(),
+            clearValue: { r: 0, g: 0, b: 0, a: 1 },
+            loadOp: 'clear',
+            storeOp: 'store',
+          }],
+        });
+        pass.setPipeline(pipeline);
+        pass.setBindGroup(0, bindGroup);
+        pass.draw(3);
+        pass.end();
+        device.queue.submit([encoder.finish()]);
+      }
+
+      render();
+      const validationError = await device.popErrorScope();
+      if (validationError) throw new Error(validationError.message);
+
+      let active = true;
+      let frameId;
+      function frame() {
+        if (!active) return;
+        try {
+          render();
+          frameId = requestAnimationFrame(frame);
+        } catch (error) {
+          onFailure(error);
+        }
+      }
+      function onGPUError(event) {
+        onFailure(event.error);
+      }
+      device.addEventListener('uncapturederror', onGPUError);
+      device.lost.then(info => {
+        if (active) onFailure(new Error(`WebGPU device lost: ${info.message}`));
+      });
+      window.addEventListener('resize', resize);
+      frameId = requestAnimationFrame(frame);
+
+      return () => {
+        active = false;
+        cancelAnimationFrame(frameId);
+        window.removeEventListener('resize', resize);
+        device.removeEventListener('uncapturederror', onGPUError);
+        context.unconfigure();
+        uniformBuffer.destroy();
+        device.destroy();
+      };
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    //  WebGL fallback path
+    // ═══════════════════════════════════════════════════════════════════════════
+    function initWebGL(onFailure) {
+      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+      if (!gl) throw new Error('No WebGL context');
+
+      // ── Shaders (GLSL) ───────────────────────────────────────────────────────
+      const vsSource = `
+    attribute vec2 aPosition;
+    varying vec2 vUv;
+    void main() {
+      vUv = aPosition * 0.5 + 0.5;
+      gl_Position = vec4(aPosition, 0.0, 1.0);
+    }
+  `;
+
+      const fsSource = `
+    precision highp float;
+    uniform float uTime;
+    uniform vec2  uResolution;
+    varying vec2 vUv;
+
+    float hash(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+
+    float noise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      float a = hash(i);
+      float b = hash(i + vec2(1.0, 0.0));
+      float c = hash(i + vec2(0.0, 1.0));
+      float d = hash(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+
+    float fbm(vec2 p) {
+      float val = 0.0;
+      float amp = 0.5;
+      float freq = 1.0;
+      for (int i = 0; i < 6; i++) {
+        val += amp * noise(p * freq);
+        freq *= 2.0;
+        amp *= 0.5;
+      }
+      return val;
+    }
+
+    vec3 coalColor(float t) {
+      vec3 c0 = vec3(0.02, 0.005, 0.0);
+      vec3 c1 = vec3(0.35, 0.02, 0.0);
+      vec3 c2 = vec3(0.85, 0.15, 0.0);
+      vec3 c3 = vec3(1.0, 0.55, 0.05);
+      vec3 c4 = vec3(1.0, 0.85, 0.35);
+      vec3 c5 = vec3(1.0, 1.0, 0.95);
+      if (t < 0.2) return mix(c0, c1, t / 0.2);
+      if (t < 0.4) return mix(c1, c2, (t - 0.2) / 0.2);
+      if (t < 0.6) return mix(c2, c3, (t - 0.4) / 0.2);
+      if (t < 0.8) return mix(c3, c4, (t - 0.6) / 0.2);
+      return mix(c4, c5, (t - 0.8) / 0.2);
+    }
+
+    void main() {
+      vec2 uv = vUv;
+      float aspect = uResolution.x / uResolution.y;
+      vec2 p = uv;
+      p.x *= aspect;
+      float t = uTime;
+
+      vec2 flow1 = vec2(
+        fbm(p * 1.5 + vec2(t * 0.08, t * 0.05)),
+        fbm(p * 1.5 + vec2(t * 0.06 + 5.0, t * 0.04 + 3.0))
+      );
+      float heat1 = fbm(p * 2.0 + flow1 * 1.5 + t * 0.1);
+
+      vec2 flow2 = vec2(
+        fbm(p * 3.0 + vec2(t * 0.12 + 10.0, t * 0.09 + 7.0)),
+        fbm(p * 3.0 + vec2(t * 0.10 + 2.0, t * 0.07 + 11.0))
+      );
+      float heat2 = fbm(p * 3.5 + flow2 * 2.0 + t * 0.15);
+
+      float heat3 = fbm(p * 6.0 + vec2(t * 0.2, t * 0.15) + flow1 * 3.0);
+
+      float heat = heat1 * 0.5 + heat2 * 0.35 + heat3 * 0.15;
+      heat = pow(heat, 1.8);
+
+      float pulse = 0.85 + 0.15 * sin(t * 1.2) * sin(t * 0.7 + 1.0);
+      heat *= pulse;
+
+      vec3 col = coalColor(heat);
+      float glow = pow(heat, 3.0);
+      col += vec3(1.0, 0.6, 0.2) * glow * 0.6;
+
+      float sparkNoise = fbm(p * 8.0 + vec2(0.0, -t * 0.5));
+      float sparks = pow(sparkNoise, 8.0) * 3.0;
+      col += vec3(1.0, 0.7, 0.3) * sparks;
+
+      vec2 center = uv - 0.5;
+      float dist = length(center);
+      float vignette = 1.0 - smoothstep(0.2, 0.8, dist);
+      col *= mix(0.4, 1.0, vignette);
+
+      float flicker = 0.95 + 0.05 * sin(t * 17.0) * sin(t * 23.0 + 2.0);
+      col *= flicker;
+
+      col += vec3(0.03, 0.01, 0.005);
+      col = col / (col + 1.0);
+      col = pow(col, vec3(0.9));
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+      // ── Compile ──────────────────────────────────────────────────────────────
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error(gl.getShaderInfoLog(s));
+          gl.deleteShader(s);
+          return null;
+        }
+        return s;
+      }
+
+      const vs = compile(gl.VERTEX_SHADER, vsSource);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSource);
+      if (!vs || !fs) throw new Error('Shader compile failed');
+
+      const program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        console.error(gl.getProgramInfoLog(program));
+        throw new Error('Link failed');
+      }
+      gl.useProgram(program);
+
+      // ── Full-screen quad ─────────────────────────────────────────────────────
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        -1, -1, 1, -1, -1, 1,
+        -1, 1, 1, -1, 1, 1,
+      ]), gl.STATIC_DRAW);
+
+      const aPos = gl.getAttribLocation(program, 'aPosition');
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      // ── Uniforms ─────────────────────────────────────────────────────────────
+      const uTime = gl.getUniformLocation(program, 'uTime');
+      const uResolution = gl.getUniformLocation(program, 'uResolution');
+
+      // ── Resize ───────────────────────────────────────────────────────────────
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      resize();
+
+      // ── Render loop ──────────────────────────────────────────────────────────
+      const startTime = performance.now();
+
+      function render() {
+        const t = (performance.now() - startTime) * 0.001;
+        gl.uniform1f(uTime, t);
+        gl.uniform2f(uResolution, canvas.width, canvas.height);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+      render();
+      const glError = gl.getError();
+      if (glError !== gl.NO_ERROR) throw new Error(`WebGL error: ${glError}`);
+
+      let active = true;
+      let frameId;
+      function frame() {
+        if (!active) return;
+        try {
+          render();
+          frameId = requestAnimationFrame(frame);
+        } catch (error) {
+          onFailure(error);
+        }
+      }
+      function onContextLost(event) {
+        event.preventDefault();
+        onFailure(new Error('WebGL context lost'));
+      }
+      window.addEventListener('resize', resize);
+      canvas.addEventListener('webglcontextlost', onContextLost);
+      frameId = requestAnimationFrame(frame);
+
+      const glCanvas = canvas;
+      return () => {
+        active = false;
+        cancelAnimationFrame(frameId);
+        window.removeEventListener('resize', resize);
+        glCanvas.removeEventListener('webglcontextlost', onContextLost);
+      };
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    //  Bootstrap: try WebGPU first, fall back to WebGL, then black screen
+    // ═══════════════════════════════════════════════════════════════════════════
+    (async function bootstrap() {
+      let cleanup;
+      let mode = 'starting';
+
+      function showBlack(error) {
+        if (mode === 'black') return;
+        console.warn('[forge] WebGL failed, falling back to black screen:', error);
+        mode = 'black';
+        if (cleanup) cleanup();
+        cleanup = undefined;
+        replaceCanvas();
+        console.log('[forge] Showing black screen');
+      }
+
+      function startWebGL(error) {
+        if (mode === 'webgl' || mode === 'black') return;
+        console.warn('[forge] WebGPU failed, falling back to WebGL:', error);
+        mode = 'webgl';
+        if (cleanup) cleanup();
+        cleanup = undefined;
+        replaceCanvas();
+        try {
+          cleanup = initWebGL(showBlack);
+          console.log('[forge] Running on WebGL');
+        } catch (e) {
+          showBlack(e);
+        }
+      }
+
+      try {
+        mode = 'webgpu';
+        const stopWebGPU = await initWebGPU(startWebGL);
+        if (mode !== 'webgpu') {
+          stopWebGPU();
+          return;
+        }
+        cleanup = stopWebGPU;
+        console.log('[forge] Running on WebGPU');
+      } catch (e) {
+        startWebGL(e);
+      }
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,90 @@
+https://www.blueforest.org/
+What I Like About This Website: Blue Forest’s website is simple with no frills. The colors  align well with the content. The graphics and layout are straightforward and aren’t distracting. The headlines are clear and easy to read, and the content and information presented are well organized and easy to navigate. There are what feel like random elements sprinkled in that caught my eye, and made me stop scrolling. It appears that they did a rebrand around 2022-2023 and really upped their website game. Their site transformed from dated and basic to feeling like a legitimate, trusted organization. Blue Forest’s audience ranges from scientists to finance professionals, and they need a look and feel for their website that can appeal to their broad audiences and supporters. Their website feels like a safe bet for all of those people.
+
+https://waterkeeper.org
+What I Like About This Website: The aesthetics of this website are really strong and allow for a calming feel. The imagery is eye-catching, high-quality and well-integrated into the overall design and headlines. The navigation is simple and condensed in a way that makes sense. You can easily cycle through the hero images which is a unique feature. 
+
+https://www.radiatinghope.org
+
+This proposal is obviously a “living entity” that can change and pivot based on further discussion, research, and explanation.
+
+Simple, concise, impactful, and informational site with calls to action.
+
+The site is integrated with a unique Zeffy account for NTXBA.  
+www.zeffy.com
+Zeffy is an impressive zero-fee support platform for nonprofit organizations that has some impressive features.  Financials, membership, marketing, auctions, events, donations, merchandise, etc are all managed through the Zeffy platform with links and integrations on the main site.  Although I have not used Zeffy myself, I did research this topic to find a low-cost way to handle financial transactions over the web and this platform stood out.  I encourage each officer to watch this video about Zeffy.  I realize it is 30 minutes but I think you will be pleased with the platform’s offerings and will conclude that is provides a way for non technical members or officers to manage the organizations web presence.  https://www.zeffy.com/home/demo
+
+The domain and email hosting, and DNS records will remain with Square-space (with no cost changes or other changes). 
+
+A content management system is built into the site to allow any oficer with permission to manage content  (images, newsletters, minutes, officer info, etc).   This is accessed by a requested one-time link to the update portal that is sent directly to (and only to) the offcer’s email address.  For example, president@ntxba.org   The site can then be updated with drag and drop images for the gallery, and pdfs for the newsletters and minutes, and an interactive page to update events and inks.
+The codebase for site is in a public github repo, so any person with developer skills (or AI skills) can upgrade the site infrastructure in the future.  
+The webapp is deployed on Digital Ocean at minimal monthly cost (exceptionally less cost than a squarespace account) and this includes cloud storage for documents and images.
+
+If quarterly newsletters and minutes can be public, they will be displayed.  If they need to be limited to members only, then a one -time expiring link (like that used for publishing) will be sent to the members listed email address allowing them to view the archive. 
+
+
+Splash - Hero image, Logo, Buttons for About, Events, Get Involved
+Mission Statement
+Join - brief summary of dues, benefits, and join button - member counter (recommend higher dues along with free tshirt and annual party), scholarships
+Donate  - one time and recurring / Purchase merchandise
+About / Location - Brief history, Gabys map, ABANA affiliate, contact (info@)
+Latest News - public stories, buttons for gallery / newsletters
+Upcoming Events
+Leadership - Carousel of officers and their contacts, bylaws
+Footer - lnk and contact info
+
+Pubisher Portal
+Update Leadership
+Update News
+Update Events
+
+
+
+
+
+Im going to give you a complex task.  We are going to build a website together using nodejs, tailwind, vite, and express.  It should responsive and look fantastic across all devices and should function equally well on mobile tablet or desktop.  From a technical perspective, the site will be similar to others you have helped me build (https://www.vlinc.com, https://www.robertburden.com).  This website is for a non-profit organization called the North Texas Blacksmith Association (NTXBA).  They currently have a website at https://www.ntxba.org but it really needs to be updated. It should be simple, concise, impactful, and informational site with calls to action. I want it to be modernized using the https://www.radiatinghope.org website as a loose model.  Here is a list of the features I want to include:Splash - Hero image, Logo, Buttons for About, Events, Get Involved
+Mission Statement
+Join - brief summary of dues, benefits, and join button (all integrated with a Zeffy Account which has not yet been establihed)- member counter, mention scholarships
+Donate  - one time and recurring donation buttons / Purchase merchandise link (all integrated with a Zeffy Account which has not yet been establihed)
+About / Location - Brief history, Map of Gabys Blacksmith shop, mention that NTXBA is an ABANA (https://abana.org) affiliate, contact (information@ntxba.org)
+Latest News - public stories, buttons for gallery / newsletters
+Upcoming Events
+Leadership - Carousel of officers and their contacts, link to bylaws document
+Footer - menu links and contact info and social media links
+
+There will be an unlinked Pubisher Portal that will allow select users to update the site.  Those users will manually navigate to a publisher link, where they will select their button (President, VP, Treasurer, Secretary,News,Board Member 1, Board Member 2, Board Member 3, Board Member 4).  Once the button is selected, the app will send a magic link to the email address associated with that button, and the link will open the pages that will edit the site.  There will be a form to update leaadership info and the footer.  There will be a page with all of the news stories (pdf files) where the user can reorder them, activate or deactivate them, or delete them.  And there will be a spot to drag and drop a new pdf or to select a local file.  There will also be a page to update events that are displayed on the events area. All of the pdfs, images, etc will be stored in a Spaces CDN at Digital Ocean.  The site will automatically populate the pages based on the data.  
+
+Be sure to inspect every page of the https://www.ntxba.org website and use the information there to build this site.  Remeber that I want to use https://www.radiatinghope.org websiteas the primary model because the site is amazng.  
+
+I will have images that we can use for content eventually, but for now just use some placeholder links to images, knowing they will later be replaced with images from the DO CDN.  Also, I want you to incorporate the forge_background.html file in this repo somewhere in the site where it is appropriate looking and not cheesy.
+
+Also, here are a couple other sites to consider:
+https://www.blueforest.org/
+What I Like About This Website: Blue Forest’s website is simple with no frills. The colors  align well with the content. The graphics and layout are straightforward and aren’t distracting. The headlines are clear and easy to read, and the content and information presented are well organized and easy to navigate. There are what feel like random elements sprinkled in that caught my eye, and made me stop scrolling. It appears that they did a rebrand around 2022-2023 and really upped their website game. Their site transformed from dated and basic to feeling like a legitimate, trusted organization. Blue Forest’s audience ranges from scientists to finance professionals, and they need a look and feel for their website that can appeal to their broad audiences and supporters. Their website feels like a safe bet for all of those people.
+
+https://waterkeeper.org
+What I Like About This Website: The aesthetics of this website are really strong and allow for a calming feel. The imagery is eye-catching, high-quality and well-integrated into the overall design and headlines. The navigation is simple and condensed in a way that makes sense. You can easily cycle through the hero images which is a unique feature. 
+
+I want to build one step at a time and you should explain as you go, and ask me questions as needed and ask be before proceededing to the next step.
+
+
+Here are the changes I want you to make. 
+Generally: 
+-Makes this cleaner and more minimalistic looking.
+-Subtly round off all buttons.  Color scheme is looking good.  
+-Remove all other logos except the one in the header. Remove the anvil symbol used throughout the site
+I will now use the id for that section to identify them.
+header: Remove the anvil symbol.  It should have the logo in the upper left (https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/NTXBALogo.jpg), with the words "Noth Texas Blacksmth Association", and a menu that collapses on smaller screen with the items "About, Events, Get Involved, Contact". The menu items should scroll to the respective spot on the page. 
+home: remove all of the text andeplace it with one statement:  "Promote the art of blacksmithing in North Texas through education, historical preservation, and community."  Directly below that should be two buttons - "Upcoming Events
+ scrolls to the events area and "Get Invovled" scrolls to the get-involved area.  Remove the "stamp" on the right side.  Replace the bg image with https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/forgePic.jpg
+ remove "discover the craft" and the arrow as well as "temporary workshop photo"
+mission: just get rid of this section.  The mission satement has been incorporated into the home area in the single statement I provided.
+events:  This should be simplified.  REplace "Better when we gather" with "Upcoming Events".  Below that will be a sustext that says "Monthly mettings, demonstrations, forge days, and special events will be posted here".  Then below that there will be a carousel of cards with events populated from Zeffy API (which we can add later - just use placeholder data for now).  For example add cards for the next few monthly meeting which usually occur on the second saturday of each month.  Remove all of the other text and blocks in this section.
+get-involved:
+This panel should say "You don't need to be an expert, just be curious." and that panel should have a list of memebrship benefits (which you have listed already but be sure to add 'free T-shirt').  And that panel will also have a join button. Remove the renew button. In that panel have an animation that counts up from zero to the current number of members (use 150 for now but later this will be replaced with the real number that we will get from Zeffy API).  Remove and superfluous info from that section.  USe this iamge https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/hammerAndAnvilPic.jpg
+forge panel: This looks great with a few improvements.  Reduce the opacity of the darkening screen so the forge animation is a bit less subtle.  The second panel should say "Keep the fire burning."  With the subtext "Your support helps keep blacksmithing knowledge, community, and opportunity alive in North Texas."  Remove "A tradition worth passing on".  Remove the current buttons on the right.  Instead there will be a small form with options for on-time or monthly donation along with preset amount 25, 50, 100, 150, 500, 1000 and a donate button to submit (which will later link to Zeffy). See the form on the "https://www.radiatinghope.org" site in the "Support cancer patients in need. Donate now to provide them with essential treatment." section as a loose example.
+about: Use this image instead https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/GabysShop.jpeg.  Remove the orange square with the 1988 and the "Start of something lasting" - it looks cheesy.  Remove "Rooted in north TExas"  Remove "Aliving Craft. A place to call home." and replace it with "Rooted in North Taxas".  Keep the subtext that is already there.  Keep the button for ABANA but remove the anvil and replace that with this image https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/ABANALogo.png. The block with "Find us in Frisco" looks good but I want the map to be embedded so people can see the map right from this page and then clicking on it would open it in googe maps. Remove the buttons on the right side (view map and information email)
+news:  This is going to be a carousel that is populated with pdf news stories that recap events that have already occurred or public affairs news stories, starting with the most recent event on the left and the previous events in chronologiacl order to the right. There should be a single title "News of the North Texas Blacksmith Association".  Remove all other buttons links and subsections.  Use some placeholder cards for now.  The cards will have an image and a title and the card will be a link to open the pdf in a new tab.  This functionality can be built in the future.  
+leaderhip;  This section looks great.  Remove the little anvils from each card.  Eventually we may replace the initials with photos of the board members, but what you have there now is ok for now.  The bylaws link should open the bylaws pdf in a new tab https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/NTxBA%20Bylaws%202026.pdf
+closing-title: Remove all the text and replace it with "Ready to help us on our mission?" and one buton on the right that scrols to the get-involved panel.
+footer: use the logo that is in the header here also.  Remove the "Keeping the craft alive. One spark. One skill. One connection."  Use a FB icon instead of "Follow us on Facebook"
