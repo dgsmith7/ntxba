@@ -15,44 +15,56 @@ const zeffy = {
   merchandise: 'https://www.zeffy.com/en-US/ticketing/prototype-ntxbas-shop',
 };
 
-const eventImages = [images.hero, images.membership, images.shop, images.hero];
-const newsStories = [
-  { title: 'December member meeting', date: 'December 2026', image: images.hero },
-  { title: 'November forge day', date: 'November 2026', image: images.membership },
-  { title: 'October blacksmithing demonstration', date: 'October 2026', image: images.shop },
-  { title: 'September community gathering', date: 'September 2026', image: images.hero },
+type Event = {
+  title: string;
+  date: string;
+  time?: string;
+  location: string;
+  imageUrl: string;
+};
+
+const events: Event[] = [
+  { title: 'Monthly Meeting and Forge Time', date: '2027-01-14', time: '4 PM to 7 PM', location: 'Gaby’s Blacksmith Shop', imageUrl: images.hero },
+  { title: 'Board of Director’s Meeting', date: '2027-01-28', location: 'Online', imageUrl: 'https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/NTXBALogo.jpg' },
+  { title: 'Hammerfest 2027', date: '2027-01-05', location: 'Gaby’s Blacksmith Shop', imageUrl: 'https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/hammeringPic.jpg' },
+  { title: 'Annual New Year Fundraiser Cookout', date: '2027-01-23', location: 'Gaby’s Blacksmith Shop', imageUrl: images.shop },
+  { title: 'Frisco Heritage Festival', date: '2027-02-25', location: 'To be announced', imageUrl: 'https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/tendingForgePic.jpg' },
 ];
 
-function getUpcomingMeetingDates(count: number, now = new Date()) {
-  const dates: Date[] = [];
-  const month = new Date(now.getFullYear(), now.getMonth(), 1);
-  while (dates.length < count) {
-    const firstSaturday = new Date(month.getFullYear(), month.getMonth(), 1);
-    firstSaturday.setDate(1 + ((6 - firstSaturday.getDay() + 7) % 7));
-    const secondSaturday = new Date(firstSaturday);
-    secondSaturday.setDate(firstSaturday.getDate() + 7);
-    if (secondSaturday > now) dates.push(secondSaturday);
-    month.setMonth(month.getMonth() + 1);
-  }
-  return dates;
-}
+type NewsStory = {
+  title: string;
+  imageUrl: string;
+  date: string;
+  blurb: string;
+  pdfUrl: string;
+};
 
-function formatLocalDateValue(date: Date) {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
+const newsStories: NewsStory[] = [
+  { title: 'Mockup News Story 1', imageUrl: 'https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/hammeringPic.jpg', date: '2026-12-15', blurb: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed ...', pdfUrl: 'https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/Mockup%20News%201.pdf' },
+  { title: 'Mockup News Story 2', imageUrl: 'https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/NTXBALogo.jpg', date: '2026-12-08', blurb: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed ...', pdfUrl: 'https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/Mockup%20News%202.pdf' },
+  { title: 'Mockup News Story 3', imageUrl: images.shop, date: '2026-12-02', blurb: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed ...', pdfUrl: 'https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/Mockup%20News%203.pdf' },
+  { title: 'Mockup News Story 4', imageUrl: images.membership, date: '2026-11-23', blurb: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed ...', pdfUrl: 'https://sofiatest.nyc3.digitaloceanspaces.com/proto-ntxba/Mockup%20News%204.pdf' },
+];
+
+const sortedEvents = [...events].sort((a, b) => a.date.localeCompare(b.date));
+const sortedNewsStories = [...newsStories].sort((a, b) => b.date.localeCompare(a.date));
+
+function formatDate(date: string) {
+  return new Date(`${date}T00:00:00`).toLocaleDateString('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+  });
 }
 
 const officers = [
-  { role: 'President', name: 'Tony Sexton', term: '2026–2028', email: 'President@ntxba.org' },
-  { role: 'Vice President', name: 'Rick Daignault', term: '2025–2027', email: 'VicePresident@ntxba.org' },
-  { role: 'Secretary', name: 'James Maddux', term: '02/2025–02/2027', email: 'Secretary@ntxba.org' },
-  { role: 'Treasurer', name: 'Krista Sexton', term: '02/2025–02/2027', email: 'Treasurer@ntxba.org' },
-  { role: 'Communications / News', name: 'Nick Brown', term: '2026–2028', email: 'News@ntxba.org' },
-  { role: 'Board Member 1', name: 'Fred Cole', term: '2026–2028', email: 'boardmember1@ntxba.org' },
-  { role: 'Board Member 2', name: 'Nonette Barnes', term: '02/2025–02/2027', email: 'boardmember2@ntxba.org' },
-  { role: 'Board Member 3', name: 'Chip Pratt', term: '02/2025–02/2027', email: 'boardmember3@ntxba.org' },
-  { role: 'Board Member 4', name: 'Brodie Hendrickson', term: '2025–2027', email: 'boardmember4@ntxba.org' },
+  { role: 'President', name: 'Tony Sexton', term: '2026–2028', email: 'President@ntxba.org', forgeInterest: 'Edged Tools' },
+  { role: 'Vice President', name: 'Rick Daignault', term: '2025–2027', email: 'VicePresident@ntxba.org', forgeInterest: 'Tools' },
+  { role: 'Secretary', name: 'James Maddux', term: '02/2025–02/2027', email: 'Secretary@ntxba.org', forgeInterest: 'Tools' },
+  { role: 'Treasurer', name: 'Krista Sexton', term: '02/2025–02/2027', email: 'Treasurer@ntxba.org', forgeInterest: 'Numbers' },
+  { role: 'Communications / News', name: 'Nick Brown', term: '2026–2028', email: 'News@ntxba.org', forgeInterest: 'Kitchen Utensils' },
+  { role: 'Board Member 1', name: 'Fred Cole', term: '2026–2028', email: 'boardmember1@ntxba.org', forgeInterest: 'Most Anything' },
+  { role: 'Board Member 2', name: 'Nonette Barnes', term: '02/2025–02/2027', email: 'boardmember2@ntxba.org', forgeInterest: 'Not listed' },
+  { role: 'Board Member 3', name: 'Chip Pratt', term: '02/2025–02/2027', email: 'boardmember3@ntxba.org', forgeInterest: 'Tools, Ornamental' },
+  { role: 'Board Member 4', name: 'Brodie Hendrickson', term: '2025–2027', email: 'boardmember4@ntxba.org', forgeInterest: 'Tools, Blades' },
 ];
 
 function Arrow({ direction = 'right' }: { direction?: 'left' | 'right' | 'down' }) {
@@ -227,6 +239,7 @@ function Leadership() {
               <div className="officer-top"><span className="officer-initials" aria-hidden="true">{officer.name.split(' ').map((part) => part[0]).join('')}</span></div>
               <p className="eyebrow">{officer.role}</p>
               <h3>{officer.name}</h3><p className="officer-term">Published term: {officer.term}</p>
+              <p className="officer-interest"><strong>Best at / Likes to forge:</strong> {officer.forgeInterest}</p>
               <a className="text-link" href={`mailto:${officer.email}`}>Contact {officer.role.toLowerCase()} <Arrow /></a>
             </li>
           ))}
@@ -302,13 +315,14 @@ export default function App() {
             <div className="section-heading"><h2 id="events-title">Upcoming Events</h2></div>
             <p className="section-intro">Monthly meetings, demonstrations, forge days, and special events will be posted here.</p>
             <ContentCarousel label="Events">
-              {getUpcomingMeetingDates(4).map((date, index) => (
-                <li className="event-carousel-card" key={date.toISOString()}>
-                  <img src={eventImages[index]} alt="" loading="lazy" />
+              {sortedEvents.map((event) => (
+                <li className="event-carousel-card" key={`${event.date}-${event.title}`}>
+                  <img src={event.imageUrl} alt="" loading="lazy" />
                   <div className="event-carousel-copy">
-                    <time dateTime={formatLocalDateValue(date)}>{date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</time>
-                    <h3>Monthly member meeting</h3>
-                    <p>Example date · Location to be confirmed</p>
+                    <h3>{event.title}</h3>
+                    <time dateTime={event.date}>{formatDate(event.date)}</time>
+                    {event.time && <p>{event.time}</p>}
+                    <p>{event.location}</p>
                   </div>
                 </li>
               ))}
@@ -359,10 +373,17 @@ export default function App() {
           <div className="container">
             <div className="section-heading"><h2 id="news-title">News of the North Texas Blacksmith Association</h2></div>
             <ContentCarousel label="News">
-              {newsStories.map((story) => (
-                <li className="news-carousel-card" key={story.date}>
-                  <img src={story.image} alt="" loading="lazy" />
-                  <div><time>{story.date}</time><h3>{story.title}</h3></div>
+              {sortedNewsStories.map((story) => (
+                <li className="news-carousel-card" key={story.pdfUrl}>
+                  <a className="news-card-link" href={story.pdfUrl} target="_blank" rel="noreferrer">
+                    <img src={story.imageUrl} alt="" loading="lazy" />
+                    <div className="news-carousel-copy">
+                      <h3>{story.title}</h3>
+                      <time dateTime={story.date}>{formatDate(story.date)}</time>
+                      <p>{story.blurb}</p>
+                      <span className="sr-only">(opens PDF in a new tab)</span>
+                    </div>
+                  </a>
                 </li>
               ))}
             </ContentCarousel>

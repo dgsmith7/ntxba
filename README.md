@@ -58,16 +58,17 @@ redeploy when the waiver changes. It does not automatically sync from Spaces.
 
 - Header/footer, homepage, membership, shop, and ABANA imagery use the supplied
   DigitalOcean Spaces assets, including the transparent logo. Event dates and
-  news cards are sample content; monthly meeting dates are generated as the
-  next four second Saturdays.
+  news cards are sample content. Events are sorted chronologically; news is
+  sorted newest first.
 - The member count animates to the preview value of 150.
 - Joining first opens a waiver reminder with a link to the PDF; continuing opens
   the supplied Zeffy membership page in a new tab. The reminder does not verify
   that the waivers were read. Merchandise and donation links also open Zeffy.
   Transactions occur on Zeffy and may be real; verify the forms and their
   payment settings before sharing the demo.
-- News cards are not yet linked to story PDFs. The bylaws link opens the supplied
-  2026 PDF in a new tab.
+- News cards use sample title, image URL, date, blurb, and PDF URL data in
+  `src/App.tsx`; each opens its sample PDF in a new tab. A CMS is not yet
+  implemented. The bylaws link opens the supplied 2026 PDF in a new tab.
 - The shop map embeds Google Maps and links to the shop’s Google Maps listing.
 - Newsletter/minutes access awaits board approval. No restricted files are copied
   or published. The publisher route is not implemented or linked.
