@@ -4,3 +4,12 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+node_modules
+.env
+.vscode
+scratch.txt
+.gitignore
+./scratch
+/logs
+/dist
+/scratch
