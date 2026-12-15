@@ -12,4 +12,5 @@ scratch.txt
 ./scratch
 /logs
 /dist
-/scratch
+scratch
+.gitignore
