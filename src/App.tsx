@@ -154,66 +154,74 @@ function MemberCount() {
   return <div className="member-count" ref={stat} aria-label="Approximately 150 members"><strong>{count}</strong><span>members</span></div>;
 }
 
-function ContentCarousel({ children, label }: { children: ReactNode; label: string }) {
+function useCarousel() {
   const track = useRef<HTMLUListElement>(null);
-  const [edges, setEdges] = useState({ start: true, end: false });
-  const updateEdges = () => {
+  const [canScroll, setCanScroll] = useState(false);
+  const updateOverflow = () => {
     const node = track.current;
-    if (node) setEdges({ start: node.scrollLeft < 4, end: node.scrollLeft + node.clientWidth >= node.scrollWidth - 4 });
+    if (node) setCanScroll(node.scrollWidth > node.clientWidth + 2);
   };
   useEffect(() => {
     const node = track.current;
     if (!node) return;
-    const observer = new ResizeObserver(updateEdges);
+    const observer = new ResizeObserver(updateOverflow);
     observer.observe(node);
-    updateEdges();
+    updateOverflow();
     return () => observer.disconnect();
   }, []);
-  const move = (direction: number) => {
+  const move = (direction: -1 | 1) => {
     const node = track.current;
-    node?.scrollBy({ left: direction * node.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    if (!node || node.children.length < 2) return;
+    const maxScroll = node.scrollWidth - node.clientWidth;
+    const wrap = direction === 1 ? node.scrollLeft >= maxScroll - 2 : node.scrollLeft <= 2;
+    if (wrap) {
+      node.scrollTo({ left: direction === 1 ? 0 : maxScroll, behavior: 'instant' });
+      return;
+    }
+
+    const cards = Array.from(node.children);
+    const first = cards[0].getBoundingClientRect();
+    const spacing = cards[1].getBoundingClientRect().left - first.left;
+    const pageSize = Math.max(1, Math.round(node.clientWidth / spacing));
+    const start = node.getBoundingClientRect().left + node.clientLeft + parseFloat(getComputedStyle(node).scrollPaddingLeft);
+    const current = cards.reduce((nearest, card, index) =>
+      Math.abs(card.getBoundingClientRect().left - start) < Math.abs(cards[nearest].getBoundingClientRect().left - start) ? index : nearest, 0);
+    const target = cards[Math.max(0, Math.min(cards.length - 1, current + direction * pageSize))];
+    node.scrollTo({
+      left: node.scrollLeft + target.getBoundingClientRect().left - start,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
   };
 
+  return { track, canScroll, move };
+}
+
+function ContentCarousel({ children, label }: { children: ReactNode; label: string }) {
+  const { track, canScroll, move } = useCarousel();
   return (
     <div className="content-carousel">
       <div className="carousel-buttons">
-        <button className="icon-button" onClick={() => move(-1)} disabled={edges.start} aria-label={`Previous ${label.toLowerCase()}`} aria-controls={`${label}-list`}><Arrow direction="left" /></button>
-        <button className="icon-button" onClick={() => move(1)} disabled={edges.end} aria-label={`Next ${label.toLowerCase()}`} aria-controls={`${label}-list`}><Arrow /></button>
+        <button className="icon-button" onClick={() => move(-1)} disabled={!canScroll} aria-label={`Previous ${label.toLowerCase()}`} aria-controls={`${label}-list`}><Arrow direction="left" /></button>
+        <button className="icon-button" onClick={() => move(1)} disabled={!canScroll} aria-label={`Next ${label.toLowerCase()}`} aria-controls={`${label}-list`}><Arrow /></button>
       </div>
-      <ul className={`content-track ${label}-track`} id={`${label}-list`} ref={track} onScroll={updateEdges} aria-label={label}>{children}</ul>
+      <ul className={`content-track ${label}-track`} id={`${label}-list`} ref={track} aria-label={label}>{children}</ul>
     </div>
   );
 }
 
 function Leadership() {
-  const track = useRef<HTMLUListElement>(null);
-  const [edges, setEdges] = useState({ start: true, end: false });
-  const updateEdges = () => {
-    const node = track.current;
-    if (node) setEdges({ start: node.scrollLeft < 4, end: node.scrollLeft + node.clientWidth >= node.scrollWidth - 4 });
-  };
-  useEffect(() => {
-    const observer = new ResizeObserver(updateEdges);
-    if (track.current) observer.observe(track.current);
-    updateEdges();
-    return () => observer.disconnect();
-  }, []);
-  const move = (direction: number) => {
-    const node = track.current;
-    node?.scrollBy({ left: direction * node.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  };
-
+  const { track, canScroll, move } = useCarousel();
   return (
     <section id="leadership" className="section leadership-section" aria-labelledby="leadership-title">
       <div className="container">
         <div className="section-heading">
           <div><p className="eyebrow">People who keep us going</p><h2 id="leadership-title">Meet the leadership.</h2></div>
           <div className="carousel-buttons">
-            <button className="icon-button" onClick={() => move(-1)} disabled={edges.start} aria-label="Previous officers" aria-controls="officer-list"><Arrow direction="left" /></button>
-            <button className="icon-button" onClick={() => move(1)} disabled={edges.end} aria-label="Next officers" aria-controls="officer-list"><Arrow /></button>
+            <button className="icon-button" onClick={() => move(-1)} disabled={!canScroll} aria-label="Previous officers" aria-controls="officer-list"><Arrow direction="left" /></button>
+            <button className="icon-button" onClick={() => move(1)} disabled={!canScroll} aria-label="Next officers" aria-controls="officer-list"><Arrow /></button>
           </div>
         </div>
-        <ul className="officer-track" id="officer-list" ref={track} onScroll={updateEdges} aria-label="Association officers">
+        <ul className="officer-track" id="officer-list" ref={track} aria-label="Association officers">
           {officers.map((officer) => (
             <li className="officer-card" key={officer.role}>
               <div className="officer-top"><span className="officer-initials" aria-hidden="true">{officer.name.split(' ').map((part) => part[0]).join('')}</span></div>
@@ -245,7 +253,7 @@ export default function App() {
         menuButton.current?.focus();
       }
     };
-    const media = matchMedia('(min-width: 768px)');
+    const media = matchMedia('(min-width: 1024px)');
     const closeOnDesktop = () => { if (media.matches) setMenuOpen(false); };
     document.addEventListener('keydown', closeOnEscape);
     media.addEventListener('change', closeOnDesktop);
@@ -266,9 +274,11 @@ export default function App() {
           </a>
           <button className="menu-toggle" ref={menuButton} aria-expanded={menuOpen} aria-controls="main-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span></button>
           <nav id="main-nav" className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
-            <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
             <a href="#events" onClick={() => setMenuOpen(false)}>Events</a>
             <a href="#get-involved" onClick={() => setMenuOpen(false)}>Get Involved</a>
+            <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
+            <a href="#news" onClick={() => setMenuOpen(false)}>News</a>
+            <a href="#leadership" onClick={() => setMenuOpen(false)}>Leadership</a>
             <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
           </nav>
         </div>
@@ -280,7 +290,7 @@ export default function App() {
           <div className="hero-overlay" />
           <div className="container hero-content">
             <div className="hero-copy">
-              <h1 id="hero-title">Promote the art of blacksmithing in North Texas through education, historical preservation, and community.</h1>
+              <h1 id="hero-title">Promoting the art of blacksmithing in North Texas through education, historical preservation, and community.</h1>
               <div className="hero-buttons"><a className="button button-ember" href="#events">Upcoming Events</a><a className="button button-outline-light" href="#get-involved">Get Involved</a></div>
             </div>
             <img className="hero-logo" src={images.logo} alt="North Texas Blacksmith Association logo" />
